@@ -1,5 +1,6 @@
 from collections import UserDict
-
+from datetime import datetime
+from datetime import datetime, timedelta
 
 class Field:
     def __init__(self, value):
@@ -27,6 +28,7 @@ class Record:
     def __init__(self, name):
         self.name = Name(name)
         self.phones = []
+        self.bithday = None
 
     def add_phone(self, phone: str):
         new_phone = Phone(phone)
@@ -51,13 +53,23 @@ class Record:
         self.remove_phone(old_phone)
         self.add_phone(new_phone)
 
+    def add_birthday(self, birthday: str):
+        self.birthday = Birthday(birthday)
+
     def __str__(self):
         phones = "; ".join(
             phone.value for phone in self.phones
         )
+
+        if self.birthday:
+            birthday = self.birthday.value.strftime("%d.%m.%Y")
+        else:
+            birthday = "Немає запису про День народження."
+
         return (
             f"Contact name: {self.name.value}, "
-            f"phones: {phones}"
+            f"phones: {phones}, "
+            f"Birthday: {birthday}"
         )
 
 class AddressBook(UserDict):    
@@ -73,7 +85,33 @@ class AddressBook(UserDict):
 
         del self.data[name]
 
+    def get_upcoming_birthdays(self):
+        now_date = datetime.today().date()
+        upcoming_birthdays = []
+        for rec in self.data.values():
+            if not rec.birthday:
+                continue
+            birthday_this_year = rec.birthday.value.replace(year=now_date.year).date()
+            if birthday_this_year < now_date:
+                birthday_this_year = birthday_this_year.replace(year=now_date.year + 1)
+            days_until_birthday = (birthday_this_year - now_date).days
+            if 0 <= days_until_birthday <= 7:
+                congratulation_date = birthday_this_year
+                if congratulation_date.weekday() == 5:
+                    congratulation_date = congratulation_date + timedelta(days=2)
+                elif congratulation_date.weekday() == 6:
+                    congratulation_date = congratulation_date + timedelta(days=1)
+
+                upcoming_birthdays.append({"name": rec.name.value, "congratulation_date": congratulation_date.strftime("%d.%m.%Y")})
+
+        return upcoming_birthdays
+
 class Birthday(Field):
-    def __init__(self, value):
-        
-        super().__init__(value)
+    def __init__(self, value: str):
+        try:
+            birthday_date = datetime.strptime(value, "%d.%m.%Y")
+        except ValueError:
+            raise ValueError(
+                "Invalid date format. Use DD.MM.YYYY"
+            )
+        super().__init__(birthday_date)
