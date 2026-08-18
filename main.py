@@ -1,50 +1,61 @@
-from datetime import datetime, timedelta
-
-from models import AddressBook, Record
-
-
-book = AddressBook()
-
-today = datetime.today().date()
-
-
-# День народження сьогодні
-john = Record("John")
-john.add_phone("1234567890")
-john.add_birthday(today.strftime("%d.%m.%Y"))
-book.add_record(john)
+from models import AddressBook
+from handlers import (
+    parse_input,
+    add_contact,
+    change_contact,
+    show_phone,
+    show_all,
+    add_birthday,
+    show_birthday,
+    birthdays,
+)
 
 
-# День народження через 3 дні
-jane_birthday = today + timedelta(days=3)
+def main():
+    book = AddressBook()
 
-jane = Record("Jane")
-jane.add_phone("9876543210")
-jane.add_birthday(jane_birthday.strftime("%d.%m.%Y"))
-book.add_record(jane)
+    print("Welcome to the assistant bot!")
+
+    while True:
+        user_input = input("Enter a command: ").strip()
+
+        if not user_input:
+            print("Please enter a command.")
+            continue
+
+        command, args = parse_input(user_input)
+
+        if command in ("close", "exit"):
+            print("Good bye!")
+            break
+
+        elif command == "hello":
+            print("How can I help you?")
+
+        elif command == "add":
+            print(add_contact(args, book))
+
+        elif command == "change":
+            print(change_contact(args, book))
+
+        elif command == "phone":
+            print(show_phone(args, book))
+
+        elif command == "all":
+            print(show_all(book))
+
+        elif command == "add-birthday":
+            print(add_birthday(args, book))
+
+        elif command == "show-birthday":
+            print(show_birthday(args, book))
+
+        elif command == "birthdays":
+            print(birthdays(args, book))
+
+        else:
+            print("Invalid command.")
 
 
-# День народження через 30 днів
-bob_birthday = today + timedelta(days=30)
-
-bob = Record("Bob")
-bob.add_phone("1112223333")
-bob.add_birthday(bob_birthday.strftime("%d.%m.%Y"))
-book.add_record(bob)
-
-
-print("Усі контакти:")
-
-for record in book.data.values():
-    print(record)
-
-
-print("\nНайближчі дні народження:")
-
-upcoming_birthdays = book.get_upcoming_birthdays()
-
-for birthday in upcoming_birthdays:
-    print(
-        f"{birthday['name']}: "
-        f"{birthday['congratulation_date']}"
-    )
+if __name__ == "__main__":
+    main()
